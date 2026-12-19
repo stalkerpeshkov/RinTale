@@ -169,7 +169,7 @@ public partial class Studio
         label("OpenAI Codex",236,261,397,11,ink);
         label("Движок игр",34,298,200,11,soft);
         label("Ren’Py",236,298,397,11,ink);
-        var repo=AboutLink("GitHub",34,356,()=>Process.Start("https://github.com/stalkerpeshkov/VNStudio"));
+        var repo=AboutLink("GitHub",34,356,()=>Process.Start("https://github.com/stalkerpeshkov/RinTale"));
         d.Controls.Add(repo);
         d.Controls.Add(AboutLink("Руководство",128,356,()=>ReadDocument(d,"Руководство",Manual())));
         d.Controls.Add(AboutLink("Лицензии",267,356,()=>ReadDocument(d,"Лицензии",

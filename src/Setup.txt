@@ -4,7 +4,7 @@ using System.Windows.Forms;
 using System.Reflection;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1")]
 [assembly: AssemblyProduct("RinTale")]
 [assembly: AssemblyTitle("RinTale Setup")]
 [assembly: AssemblyCompany("Peshik")]
@@ -138,7 +138,7 @@ class Setup
                 folder = Path.GetFullPath(args[1]);
                 exe = Path.Combine(folder, "RinTale.exe");
             }
-            else if (MessageBox.Show("Установить RinTale 1.0.0 для текущего пользователя?\n" + folder + "\nБудет создан ярлык в меню «Пуск».", "Установка RinTale", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            else if (MessageBox.Show("Установить RinTale 1.0.1 для текущего пользователя?\n" + folder + "\nБудет создан ярлык в меню «Пуск».", "Установка RinTale", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return 0;
             Directory.CreateDirectory(folder);
             InstallFiles(exe,verify);
@@ -150,7 +150,7 @@ class Setup
             using (var k = Registry.CurrentUser.CreateSubKey(key))
             {
                 k.SetValue("DisplayName", "RinTale");
-                k.SetValue("DisplayVersion", "1.0.0");
+                k.SetValue("DisplayVersion", "1.0.1");
                 k.SetValue("Publisher", "Peshik");
                 k.SetValue("DisplayIcon", exe);
                 k.SetValue("UninstallString", "\"" + uninstaller + "\" /uninstall");

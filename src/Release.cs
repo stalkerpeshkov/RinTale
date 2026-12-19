@@ -116,7 +116,7 @@ testcase studio_save_load:
     {
         dir=Directory.CreateDirectory(Path.Combine(output,"VN-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,8))).FullName;
         version=SDK.Version(sdk);
-        string header="RinTale 1.0.0 · "+version+Environment.NewLine;
+        string header="RinTale 1.0.1 · "+version+Environment.NewLine;
         File.WriteAllText(Log,header,Encoding.UTF8);File.WriteAllText(PublicLog,header,Encoding.UTF8);
         bool ok=true;
         for(int i=0;i<stages.Length;i++)

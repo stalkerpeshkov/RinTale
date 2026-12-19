@@ -114,7 +114,7 @@ public partial class Studio
             Size = new Size(1530, 910);
             OpenWindowed(host);
             var top = Bar();
-            top.Controls.Add(Lab("◈   ИНТЕРФЕЙС   /   1.0.0", true));
+            top.Controls.Add(Lab("◈   ИНТЕРФЕЙС   /   1.0.1", true));
             top.Controls.Add(Btn("Сохранить", Commit, true));
             top.Controls.Add(Btn("↶", () => Undo(true)));
             top.Controls.Add(Btn("↷", () => Undo(false)));

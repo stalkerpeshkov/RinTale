@@ -177,7 +177,7 @@ public partial class Studio : RinWindow
             recent = lines.Skip(1).Where(Directory.Exists).ToList();
         }
 
-        Text = "RinTale   /   1.0.0";
+        Text = "RinTale   /   1.0.1";
         BackColor = bg;
         ForeColor = ink;
         Font = new Font("Segoe UI", 10);

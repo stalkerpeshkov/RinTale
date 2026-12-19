@@ -1,7 +1,7 @@
 <p align="center"><img src="RinTale-Icon.png" width="96" alt="Значок RinTale"></p>
 <h1 align="center">RinTale</h1>
-<p align="center"><strong>Визуальный редактор новелл для Ren’Py</strong><br>Windows 10 и 11 x64 · Русский интерфейс · Версия 1.0.0</p>
-<p align="center"><a href="https://github.com/stalkerpeshkov/RinTale/releases/tag/v1.0.0"><strong>Скачать для Windows</strong></a>　·　<a href="START.md">Первая сцена</a>　·　<a href="USER_GUIDE.md">Руководство</a>　·　<a href="src/">Исходный код</a></p>
+<p align="center"><strong>Визуальный редактор новелл для Ren’Py</strong><br>Windows 10 и 11 x64 · Русский интерфейс · Версия 1.0.1</p>
+<p align="center"><a href="https://github.com/stalkerpeshkov/RinTale/releases/latest"><strong>Скачать для Windows</strong></a>　·　<a href="START.md">Первая сцена</a>　·　<a href="USER_GUIDE.md">Руководство</a>　·　<a href="src/">Исходный код</a></p>
 
 Напишите диалог, расставьте персонажей и решите, куда приведёт каждый ответ игрока. В RinTale можно пройти развилку, вернуться к выбору и сразу исправить реплику. Для этого не нужно писать код или устанавливать движок.
 
@@ -9,12 +9,12 @@
 
 ## Первый запуск
 
-| Что выбрать в [загрузках версии 1.0.0](https://github.com/stalkerpeshkov/RinTale/releases/tag/v1.0.0) | Как запустить |
+| Что выбрать в [загрузках версии 1.0.1](https://github.com/stalkerpeshkov/RinTale/releases/latest) | Как запустить |
 |---|---|
 | **Portable** · рекомендую для знакомства | Распакуйте ZIP целиком в отдельную папку и откройте **RinTale.exe**. В комплекте две новеллы и три образца рукописи. |
 | **Setup** · установка для текущего пользователя | Распакуйте ZIP и запустите **RinTale-Setup.exe**. Ярлык появится в меню «Пуск». |
 
-Понадобится .NET Framework 4.8. Файлы без цифровой подписи. Контрольные суммы архивов есть в файле RinTale-1.0.0-SHA256.txt. Кнопка **Code → Download ZIP** скачивает исходники. Для готовой программы выберите Portable или Setup.
+Понадобится .NET Framework 4.8. Файлы без цифровой подписи. Контрольные суммы архивов есть в файле RinTale-1.0.1-SHA256.txt. Кнопка **Code → Download ZIP** скачивает исходники. Для готовой программы выберите Portable или Setup.
 
 ### Попробуйте изменить финал
 
