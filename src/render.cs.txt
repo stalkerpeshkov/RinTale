@@ -1,0 +1,48 @@
+﻿using System;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Linq;
+
+class Artwork {
+ const string mark="M199 228 H340 C436 228 484 267 463 313 C445 355 383 377 310 370 Q305 371 319 374 Q375 385 402 427 L399 419 L435 458 L420 457 Q384 422 323 408 Q371 427 461 496 Q391 512 340 469 L359 456 L332 462 L266 399 L251 477 Q246 504 274 510 Q279 515 273 515 H154 Q148 514 155 509 Q183 501 191 465 L224 282 Q230 246 199 234 Q194 231 199 228 Z M296 243 L272 372 C328 368 385 338 389 295 Q392 243 335 243 Z";
+ const string branches="M420 457 C460 460 470 429 493 427 Q505 427 516 407 Q523 422 536 428 Q522 432 516 448 Q506 432 496 433 C479 434 461 461 435 462 C459 481 482 485 500 485 Q514 484 522 468 Q530 484 544 490 Q528 496 522 511 Q514 493 502 492 C469 490 457 483 438 473 L447 489 Z";
+ const string rin="M558 286 H629 C731 286 723 356 666 373 L702 424 Q723 450 733 446 Q742 445 742 431 V366 Q742 350 729 349 V344 L779 332 Q783 332 783 337 V432 Q783 447 796 448 V453 H732 Q686 453 671 428 L641 380 H618 V429 Q618 445 636 447 V453 H557 V447 Q575 445 575 429 V308 Q575 293 558 292 Z M618 297 V369 H631 C678 369 676 296 633 296 Z M739 306 C739 281 783 279 783 305 C783 330 739 331 739 306 Z M799 344 L847 332 Q851 332 851 337 V354 C882 320 928 325 928 371 V432 Q928 447 942 448 V453 H876 V448 Q889 446 889 432 V376 C889 346 870 350 851 363 V432 Q851 446 864 448 V453 H798 V448 Q812 446 812 431 V366 Q812 351 799 349 Z";
+ const string tale="M930 286 Q1007 288 1085 286 L1088 333 H1082 Q1072 296 1029 298 V428 Q1029 446 1051 447 V453 H965 V447 Q987 445 987 428 V298 Q946 295 934 333 H928 Z M1140 378 V361 Q1140 341 1126 341 Q1111 341 1109 359 C1105 386 1065 377 1075 357 C1086 328 1179 313 1179 374 V427 Q1179 443 1191 436 L1195 440 Q1163 474 1142 441 C1112 471 1069 454 1070 427 Q1070 393 1140 378 Z M1140 386 Q1108 394 1110 420 C1110 440 1127 442 1140 433 Z M1195 288 L1243 276 Q1247 275 1247 279 V431 Q1247 445 1262 448 V453 H1194 V448 Q1208 445 1208 431 V310 Q1208 295 1195 294 Z M1303 389 C1305 432 1349 446 1380 417 L1384 421 C1350 484 1264 460 1265 396 C1264 324 1378 302 1384 383 Q1385 389 1378 389 Z M1303 379 H1345 C1348 327 1306 329 1303 379 Z";
+ static Color ColorOf(string s){return (Color)ColorConverter.ConvertFromString("#"+s);}
+ static Brush Fill(string s){return new SolidColorBrush(ColorOf(s));}
+ static byte[] Render(int w,bool icon){
+  int h=icon?w:(int)Math.Round(w*310.0/1250);
+  var v=new DrawingVisual();
+  using(var g=v.RenderOpen()){
+   double k=w/(icon?512.0:1250);
+   g.PushTransform(new ScaleTransform(k,k));
+   if(icon)g.DrawRoundedRectangle(new LinearGradientBrush(ColorOf("8230DB"),ColorOf("500EBB"),55),null,new Rect(0,0,512,512),118,118);
+   g.PushTransform(new TranslateTransform(icon?-91:-142,icon?-116:-216));
+   var purple=new LinearGradientBrush(ColorOf("ECCDFF"),ColorOf("8629EB"),90);
+   g.DrawGeometry(icon?Brushes.White:(Brush)purple,null,Geometry.Parse(mark));
+   g.DrawGeometry(icon?Brushes.White:Fill("DEB6FF"),null,Geometry.Parse(branches));
+   if(!icon){g.DrawGeometry(Brushes.White,null,Geometry.Parse(rin));g.DrawGeometry(Fill("D4ABFF"),null,Geometry.Parse(tale));}
+   g.Pop();g.Pop();
+  }
+  var img=new RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);img.Render(v);
+  var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(img));
+  using(var mem=new MemoryStream()){png.Save(mem);return mem.ToArray();}
+ }
+ [STAThread]static void Main(){
+  File.WriteAllBytes("brand/RinTale.png",Render(2500,false));
+  File.WriteAllBytes("brand/RinTale-Icon.png",Render(512,true));
+  int[] sizes={16,20,24,32,40,48,64,96,128,256};
+  var frames=sizes.Select(s=>Render(s,true)).ToArray();
+  using(var f=new BinaryWriter(File.Create("brand/RinTale.ico"))){
+   f.Write((short)0);f.Write((short)1);f.Write((short)sizes.Length);
+   int pos=6+16*sizes.Length;
+   for(int i=0;i<sizes.Length;i++){
+    f.Write((byte)sizes[i]);f.Write((byte)sizes[i]);f.Write((short)0);f.Write((short)1);f.Write((short)32);
+    f.Write(frames[i].Length);f.Write(pos);pos+=frames[i].Length;
+   }
+   foreach(var bytes in frames)f.Write(bytes);
+  }
+ }
+}
