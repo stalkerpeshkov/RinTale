@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
-public static class Export
+public static partial class Export
 {
     public static string Q(string s)
     {
@@ -36,11 +36,18 @@ public static class Export
         // Standalone exports don't call gui.init(), which normally registers the menu entry point.
         l("init 500 python:\n    if \"main_menu\" not in layout.provided:\n        layout.screen_main_menu()");
         l(ScreenExport.Build(p, null));
+        bool dim=p.Scenes().Any(sc=>sc.dim),weather=p.Scenes().Any(sc=>sc.weather!="Нет"),camera=p.Scenes().Any(sc=>sc.shake||sc.cameraZoom>100);
+        if(dim)l("default rt_speaker = \"\"");
+        if(weather)Weather(l,p);
         foreach (var a in p.actors)
         {
             l("define c" + a.id + " = Character(" + Q(a.name) + ", color=" + Q(a.color) + ")");
             foreach (var sp in a.sprites)
-                l("image a" + a.id + " " + sp.id + " = Transform(" + file(sp.image) + ", xysize=(" + p.width / 2 + ", " + p.height * 9 / 10 + "), fit=\"contain\")");
+            {
+                string image="Transform(" + file(sp.image) + ", xysize=(" + p.width / 2 + ", " + p.height * 9 / 10 + "), fit=\"contain\")";
+                if(dim)image="ConditionSwitch("+Q("rt_speaker and rt_speaker != '"+a.id+"'")+", Transform("+image+", matrixcolor=TintMatrix('#949494')), True, "+image+")";
+                l("image a"+a.id+" "+sp.id+" = "+image);
+            }
         }
 
         foreach (var a in p.assets.Where(a => Store.Valid("Фоны", a.file)))
@@ -54,6 +61,12 @@ public static class Export
                 l("\nlabel route_" + s.id + ":\n    if " + s.gate.Code(p) + ":\n        jump s" + s.id + "\n    jump " + Story.Target(p, s.otherwise));
             l("\nlabel s" + s.id + ":");
             Action<string> line = t => l("    " + t);
+            if(dim)line("$ rt_speaker = \"\"");
+            if(camera)Camera(line,s,p);
+            if(weather){
+                line("hide screen rt_weather");
+                if(s.weather!="Нет")line("show screen rt_weather("+Q(s.weather)+")");
+            }
             int index = 0;
             foreach (var e in s.events)
             {
@@ -61,6 +74,8 @@ public static class Export
                 index++;
                 var d = N(e.seconds);
                 string who = "a" + e.actor;
+                if(s.dim&&(e.kind=="Реплика"||e.kind=="Автор"||e.kind=="Фон"||e.kind=="Выбор"))
+                    line("$ rt_speaker = "+Q(e.kind=="Реплика"?e.actor:""));
                 switch (e.kind)
                 {
                     case "Реплика":
@@ -76,7 +91,8 @@ public static class Export
                         break;
                     case "Показать":
                     case "Изменить":
-                        line("show " + who + " " + e.sprite + " at " + (e.pos == "Слева" ? "left" : e.pos == "Справа" ? "right" : "center"));
+                        if(e.stageX>=0||e.stageY!=100||e.sizePct!=100||e.mirror||e.moveMs>0)Pose(line,e,who);
+                        else line("show " + who + " " + e.sprite + " at " + (e.pos == "Слева" ? "left" : e.pos == "Справа" ? "right" : "center"));
                         break;
                     case "Скрыть":
                         line("hide " + who);

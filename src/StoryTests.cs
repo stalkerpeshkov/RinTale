@@ -19,7 +19,7 @@ public static class StoryTests
     {
         var oldPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src", "legacy021.vnproj");
         var old = Store.Parse(File.ReadAllText(oldPath));
-        Expect(old.schema == 5 && old.screens.Count == 15 && !old.variables.Any() && old.Events().Count(x => x.kind == "Реплика") == 37, "0.2.1");
+        Expect(old.schema == 7 && old.screens.Count == 15 && !old.variables.Any() && old.Events().Count(x => x.kind == "Реплика") == 37, "0.2.1");
         var backup = Path.Combine(root, "migration-test");
         Store.Save(old, backup, false);
         var reopened = Store.Parse(File.ReadAllText(Path.Combine(backup, "project.vnproj")));

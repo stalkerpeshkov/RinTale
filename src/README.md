@@ -7,10 +7,12 @@
 .\test.ps1
 ```
 
-Нужны .NET Framework 4.8, WinForms и системный компилятор Framework64. В bin появятся RinTale.exe и RinTale-Setup.exe. Для проверки с движком передайте test.ps1 параметр -Sdk с путём к Ren’Py SDK 8.6.2. Для проверки всех демо возьмите папки Frequency и Morning из Portable и положите их вместе с Preflight.cmd рядом с собранным редактором.
+Нужны .NET Framework 4.8, WinForms и системный компилятор Framework64. В bin появятся RinTale.exe и RinTale-Setup.exe. Для проверки с движком передайте test.ps1 параметр -Sdk с путём к Ren’Py SDK 8.6.2. Для проверки всех демо возьмите папки Frequency и Morning из архива Windows и положите их вместе с Preflight.cmd рядом с собранным редактором.
 
 | Область | Файлы |
 |---|---|
+| Настройки, метки, импорт на сцену | Workspace.cs |
+| Движение, камера, погода и экспорт ATL | Staging.cs, StageExport.cs |
 | Запуск, окна, проект | Main.cs, UI.cs, Brand.cs, Core.cs |
 | Сюжет и якоря | Story.cs, Graph.cs, Anchors.cs и соответствующие файлы UI |
 | Импорт и рукопись | ScriptImport.cs, ImportUI.cs, Manuscript.cs |

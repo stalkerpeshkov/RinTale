@@ -48,6 +48,11 @@ public class Choice
 
 public class Ev : Item
 {
+    public int stageX=-1,stageY=100,fromX=50,fromY=100,sizePct=100,moveMs;
+    public bool mirror;
+    [System.Web.Script.Serialization.ScriptIgnore]
+    public int CenterX { get { return stageX>=0?stageX:pos=="Слева"?25:pos=="Справа"?75:50; } }
+    public bool bookmarked;
     public bool viaAnchor, otherwiseAnchor;
     public string actor = "", sprite = "", asset = "", target = "", transition = "Нет", pos = "Центр";
     public Gate gate = new Gate();
@@ -77,6 +82,11 @@ public class Ev : Item
 
 public class Scene : Item
 {
+    public string progress="Черновик", note="", mark="";
+    public int cameraZoom=100, focusX=50,focusY=50,panMs;
+    public string weather="Нет";
+    public bool shake,dim;
+    public bool favorite;
     public bool placed, otherwiseAnchor;
     public string anchorCode = "", anchorName = "", anchorColor = "#7EDDE0";
     public int mapX, mapY;
@@ -95,7 +105,7 @@ public class Project : Item
 {
     public List<LayoutScreen> screens;
     public List<StoryVar> variables = new List<StoryVar>();
-    public int schema = 5, width = 1920, height = 1080;
+    public int schema = 7, width = 1920, height = 1080;
     public string author = "", version = "1.0", start = "";
     public List<Chapter> chapters = new List<Chapter>();
     public List<Actor> actors = new List<Actor>();
@@ -253,9 +263,18 @@ public static class Store
 
         if (p.schema == 4)
             p.schema = 5;
+        if (p.schema == 5) p.schema = 6;
+        if (p.schema == 6) p.schema = 7;
         Story.Schema(p);
+        foreach(var sc in p.Scenes()){
+            if(sc.cameraZoom<100||sc.cameraZoom>300||sc.focusX<0||sc.focusX>100||sc.focusY<0||sc.focusY>100||sc.panMs<0||sc.panMs>10000||!new[]{"Нет","Снег","Дождь","Туман"}.Contains(sc.weather))
+                throw new Exception("Проверьте камеру и погоду в сцене "+sc.name);
+            foreach(var e in sc.events)
+                if(e.stageX< -1||e.stageX>100||e.stageY<0||e.stageY>150||e.fromX<0||e.fromX>100||e.fromY<0||e.fromY>150||e.sizePct<10||e.sizePct>300||e.moveMs<0||e.moveMs>10000)
+                    throw new Exception("Проверьте постановку в сцене "+sc.name);
+        }
         Design.Validate(p);
-        if (p.schema != 5 || p.width < 320 || p.height < 180 || p.width > 8192 || p.height > 8192)
+        if (p.schema != 7 || p.width < 320 || p.height < 180 || p.width > 8192 || p.height > 8192)
             throw new Exception("Неверная версия или разрешение.");
         var ids = new HashSet<string>();
         foreach (var i in p.Items().Concat(p.screens).Concat(p.screens.SelectMany(t => t.layers)).Concat(new Item[] { p }))

@@ -10,6 +10,11 @@ using System.Runtime.InteropServices;
 
 public class Canvas : Panel
 {
+    internal void TestMove(int x,int y,MouseButtons button){
+        OnMouseDown(new MouseEventArgs(button,1,x,y,0));
+        OnMouseMove(new MouseEventArgs(button,0,x+40,y-14,0));
+        OnMouseUp(new MouseEventArgs(button,1,x+40,y-14,0));
+    }
     public void EnableKeyboard() { SetStyle(ControlStyles.Selectable, true); TabStop = true; }
     public Canvas()
     {
@@ -27,7 +32,8 @@ public partial class Studio : RinWindow
 
     static Color bg = C("14151D"), surface = C("20212D"), field = C("2C2D3C"), accent = C("7450D8"), ink = C("EEEEF6"), muted = C("B4B2C9");
     Project p;
-    string root, saved = "", sdk = @"C:\renpy-8.6.2-sdk", lastExport = "", prefs;
+    string root, saved = "", sdk = @"C:\renpy-8.6.2-sdk", lastExport = "";
+    internal string prefs;
     History history = new History();
     Dictionary<int,string> exportedEvents = new Dictionary<int,string>();
     List<string> recent = new List<string>();
@@ -169,6 +175,7 @@ public partial class Studio : RinWindow
     {
         AutoScaleMode = AutoScaleMode.Dpi;
         prefs = settings;
+        LoadWorkspace();
         if (File.Exists(prefs))
         {
             var lines = File.ReadAllLines(prefs);
@@ -177,10 +184,10 @@ public partial class Studio : RinWindow
             recent = lines.Skip(1).Where(Directory.Exists).ToList();
         }
 
-        Text = "RinTale   /   1.0.1";
+        Text = "RinTale   /   1.2.0";
         BackColor = bg;
         ForeColor = ink;
-        Font = new Font("Segoe UI", 10);
+        Font = new Font("Segoe UI", 10*scale);
         MinimumSize = new Size(1080, 690);
         Size = new Size(1440, 900);
         OpenWindowed(null);
@@ -537,6 +544,8 @@ public partial class Studio : RinWindow
         add(edit, "Поиск по тексту", Search);
         add(edit, "Дублировать", Duplicate);
         var view = group("Вид");
+        add(view,"Сцены и закладки…",NavigateNotes);
+        add(view,"Настроить клавиши…",ConfigureKeys);
         foreach (float z in new[]
         {
             0.9f,
@@ -549,23 +558,24 @@ public partial class Studio : RinWindow
             add(view, (int)(100 * z) + " %", () =>
             {
                 scale = z;
+                SaveWorkspace();
                 Font = new Font("Segoe UI", 10 * z);
                 Page(page);
             });
         var util = group("Инструменты");
-        add(util, "Предпросмотр с начала    F6", () => ReadStory(false));
-        add(util, "С выбранного события    F7", () => ReadStory(true));
+        add(util, "Предпросмотр с начала    " + KeyName(bindings[1]) + "", () => ReadStory(false));
+        add(util, "С выбранного события    " + KeyName(bindings[2]) + "", () => ReadStory(true));
         add(util, "Экспортировать в другую папку…", () => Run(3));
         add(util, "Статистика и ресурсы…", AssetsReport);
         add(util, "Проверить проект", Diagnostics);
-        add(util, "Проверка и сборка Windows…    F8", BuildCenter);
+        add(util, "Проверка и сборка Windows…    " + KeyName(bindings[3]) + "", BuildCenter);
         add(util, "Настройки SDK", Settings);
         add(util, "Проверить сценарий в Ren’Py", () => Run(1));
         add(util, "К строке script.rpy последнего экспорта    Ctrl+G", FindExportedEvent);
         add(util, "Открыть папку экспорта", () => Process.Start("explorer.exe", "\"" + (lastExport == "" ? Directory.CreateDirectory(Path.Combine(root, "export")).FullName : lastExport) + "\""));
         var help = group("Справка");
         add(help, "Руководство пользователя", Guide);
-        add(help, "Горячие клавиши", () => MessageBox.Show("Ctrl+S — сохранить   •   Ctrl+F — поиск\nCtrl+H — замена   •   Ctrl+I — импорт\nCtrl+D — копия   •   F5 — запустить\nF6 — читать с начала   •   F7 — с события\nF8 — проверка и сборка",Brand.Title));
+        add(help, "Горячие клавиши", () => MessageBox.Show("Ctrl+S — сохранить   •   Ctrl+F — поиск\nCtrl+H — замена   •   Ctrl+I — импорт\nCtrl+D — копия   •   " + KeyName(bindings[0]) + " — запустить\n" + KeyName(bindings[1]) + " — читать с начала   •   " + KeyName(bindings[2]) + " — с события\n" + KeyName(bindings[3]) + " — проверка и сборка",Brand.Title));
         add(help, "О программе", About);
         var tabs = Bar();
         tabs.Controls.Add(Brand.Logo(112,29));
@@ -600,10 +610,10 @@ public partial class Studio : RinWindow
         actions.Controls.Add(Btn("Переменные", Variables));
         actions.Controls.Add(Btn("Проверка веток", () => Simulate()));
         actions.Controls.Add(Btn("Диагностика", Diagnostics));
-        actions.Controls.Add(Btn("▶  Предпросмотр   F6", () => ReadStory(false), true));
-        actions.Controls.Add(Btn("С события   F7", () => ReadStory(true)));
+        actions.Controls.Add(Btn("▶  Предпросмотр   " + KeyName(bindings[1]) + "", () => ReadStory(false), true));
+        actions.Controls.Add(Btn("С события   " + KeyName(bindings[2]) + "", () => ReadStory(true)));
         actions.Controls.Add(Btn("Экспорт в Ren’Py", () => Run(0)));
-        actions.Controls.Add(Btn("Ren’Py   F5", () => Run(2), true));
+        actions.Controls.Add(Btn("Ren’Py   " + KeyName(bindings[0]) + "", () => Run(2), true));
         status = Lab("");
         actions.Controls.Add(status);
         var right = Split(false, body.Width - 320, 510, 275);
@@ -656,6 +666,7 @@ public partial class Studio : RinWindow
             Dock = DockStyle.Fill,
             BackColor = bg
         };
+        if(page=="Сцены"){EnableDrop();EnableBlocking();}
         canvas.Paint += (s, e) => Draw(e.Graphics);
         mid.Panel1.Controls.Add(canvas);
         title = Lab("", true);
@@ -752,8 +763,9 @@ public partial class Studio : RinWindow
                 tree.SelectedNode = node;
             foreach (var sc in c.scenes)
             {
-                var n = node.Nodes.Add((sc.id == p.start ? "▶  " : "    ") + sc.name);
+                var n = node.Nodes.Add(SceneCaption(sc));
                 n.Tag = sc;
+                if(tags.ContainsKey(sc.mark??""))n.ForeColor=tags[sc.mark];
                 if (sc == scene)
                     tree.SelectedNode = n;
             }
@@ -789,7 +801,8 @@ public partial class Studio : RinWindow
         UpdateStatus();
     }
 
-    string Row(Item item)
+    string Row(Item item) {return (item is Ev && ((Ev)item).bookmarked?"⚑ ":"")+RowText(item);}
+    string RowText(Item item)
     {
         var x = item as Ev;
         if (x != null && x.kind == "Переменные")
@@ -797,7 +810,7 @@ public partial class Studio : RinWindow
         if (x != null && x.kind == "Переход" && x.gate.tests.Any())
             return (rows.IndexOf(x) + 1).ToString("00") + "     Если " + x.gate.Read(p) + " → " + p.Title(x.target) + "   иначе → " + p.Title(x.otherwise);
         if (x != null)
-            return (rows.IndexOf(item) + 1).ToString("00") + "     " + x.kind + "     " + (x.actor == "" ? "" : p.Title(x.actor) + "   ") + (x.kind == "Выбор" ? string.Join("   /   ", x.options.Select(c => (c.gate.tests.Any() ? "◇ " : "") + c.text + (c.effects.Any() ? "  Δ" : "") + " → " + p.Title(c.target))) : x.kind == "Переход" ? "→ " + p.Title(x.target) : x.kind == "Пауза" ? x.seconds + " с" : x.kind == "Музыка" && x.stop ? "Стоп" : x.name.Replace("\r", " ").Replace("\n", " ") + (x.asset == "" ? "" : "   " + p.Title(x.asset)) + (x.sprite == "" ? "" : "   " + p.Title(x.sprite) + " · " + x.pos));
+            return (rows.IndexOf(item) + 1).ToString("00") + "     " + x.kind + "     " + (x.actor == "" ? "" : p.Title(x.actor) + "   ") + (x.kind == "Выбор" ? string.Join("   /   ", x.options.Select(c => (c.gate.tests.Any() ? "◇ " : "") + c.text + (c.effects.Any() ? "  Δ" : "") + " → " + p.Title(c.target))) : x.kind == "Переход" ? "→ " + p.Title(x.target) : x.kind == "Пауза" ? x.seconds + " с" : x.kind == "Музыка" && x.stop ? "Стоп" : x.name.Replace("\r", " ").Replace("\n", " ") + (x.asset == "" ? "" : "   " + p.Title(x.asset)) + (x.sprite == "" ? "" : "   " + p.Title(x.sprite) + " · " + (x.stageX<0?x.pos:x.CenterX+"%, "+x.stageY+"%")));
         var a = item as Asset;
         return a == null ? item.name + "     /     " + ((Actor)item).sprites.Count + " спрайтов" : (File.Exists(Path.Combine(root, a.file)) ? "" : "⚠   ") + a.category + "     /     " + a.name;
     }
@@ -1238,7 +1251,7 @@ public partial class Studio : RinWindow
     void FindExportedEvent()
     {
         if (lastExport == "")
-            throw new Exception("Сначала экспортируйте проект или запустите его через F5.");
+            throw new Exception("Сначала экспортируйте проект или запустите его через " + KeyName(bindings[0]) + ".");
         string input = Ask("Номер строки game/script.rpy из " + Path.GetFileName(lastExport), "");
         if (string.IsNullOrWhiteSpace(input)) return;
         int line;
@@ -1308,6 +1321,9 @@ public partial class Studio : RinWindow
 
     protected override bool ProcessCmdKey(ref Message msg, Keys key)
     {
+        int binding=Array.IndexOf(bindings,key);
+        if(binding>=0)key=Keys.F5+binding;
+        else if(key>=Keys.F5 && key<=Keys.F8)return base.ProcessCmdKey(ref msg,key);
         if (key == (Keys.Control | Keys.N))
         {
             Safe(New);
@@ -1435,7 +1451,7 @@ public partial class Studio : RinWindow
                 list.Items[i] = Row(rows[i]);
             if (tree.SelectedNode != null && (label == "Сцена" || label == "Раздел"))
             {
-                tree.SelectedNode.Text = t.Text;
+                tree.SelectedNode.Text = label=="Сцена"?SceneCaption(scene):t.Text;
                 title.Text = "   " + page + "   /   " + t.Text;
             }
 
@@ -1456,6 +1472,7 @@ public partial class Studio : RinWindow
             ForeColor = ink,
             FlatStyle = FlatStyle.Flat
         };
+        StylePicker(cb);
         var items = values.ToList();
         items.Insert(0, new Item { id = "", name = "—" });
         cb.Items.AddRange(items.ToArray());
@@ -1503,6 +1520,9 @@ public partial class Studio : RinWindow
             if (scene != null)
             {
                 Input("Сцена", scene.name, v => scene.name = v);
+                Put(Btn("Камера и погода…",EditCamera));
+                Put(Btn("★  Статус, цвет и заметки…",EditNotes));
+                if(ev!=null)Put(Btn(ev.bookmarked?"⚑  Снять закладку":"⚐  Добавить закладку",()=>Change(()=>ev.bookmarked=!ev.bookmarked)));
                 if (scene.id != p.start)
                     Put(Btn("Сделать стартовой", () => Change(() => p.start = scene.id)));
                 if (ev != null)
@@ -1524,7 +1544,8 @@ public partial class Studio : RinWindow
                         var a = p.actors.Find(i => i.id == x.actor);
                         if (a != null)
                             Pick("Эмоция и поза", a.sprites, x.sprite, v => x.sprite = v);
-                        Options("Положение", new[] { "Центр", "Слева", "Справа" }, x.pos, v => x.pos = v);
+                        Options("Положение", x.stageX<0?new[] { "Центр", "Слева", "Справа" }:new[] {"Своя точка","Центр","Слева","Справа"}, x.stageX<0?x.pos:"Своя точка", v => {if(v=="Своя точка")return;x.pos=v;x.stageX=-1;x.stageY=100;});
+                        Put(Btn("Поза и движение…",()=>EditPose(x)));
                     }
 
                     if (k == 2)
@@ -1724,7 +1745,7 @@ public partial class Studio : RinWindow
         TextRenderer.DrawText(e.Graphics, Row(a), list.Font, new Point(e.Bounds.X + 66, e.Bounds.Y + 12), ink, TextFormatFlags.NoPrefix);
     }
 
-    void Picture(Graphics g, string id, Rectangle r, bool cover = false)
+    void Picture(Graphics g, string id, Rectangle r, bool cover = false, bool mirror=false,bool dark=false)
     {
         var a = p.assets.Find(t => t.id == id);
         if (a == null || !Store.Valid("Фоны", a.file))
@@ -1736,7 +1757,12 @@ public partial class Studio : RinWindow
             {
                 float w = (float)r.Width / im.Width, h = (float)r.Height / im.Height, z = cover ? Math.Max(w, h) : Math.Min(w, h);
                 int iw = (int)(im.Width * z), ih = (int)(im.Height * z);
-                g.DrawImage(im, r.X + (r.Width - iw) / 2, r.Y + (r.Height - ih) / 2, iw, ih);
+                int left=r.X+(r.Width-iw)/2,top=r.Y+(r.Height-ih)/2;
+                var points=new[]{new Point(mirror?left+iw:left,top),new Point(mirror?left:left+iw,top),new Point(mirror?left+iw:left,top+ih)};
+                using(var attr=new System.Drawing.Imaging.ImageAttributes()){
+                    if(dark)attr.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix{Matrix00=.58f,Matrix11=.58f,Matrix22=.58f});
+                    g.DrawImage(im,points,new Rectangle(0,0,im.Width,im.Height),GraphicsUnit.Pixel,attr);
+                }
             }
         }
         catch
@@ -1811,17 +1837,7 @@ public partial class Studio : RinWindow
                 break;
         }
 
-        Picture(g, backdrop, new Rectangle(0, 0, w, h), true);
-        foreach (var x in cast.Values)
-        {
-            var a = p.actors.Find(i => i.id == x.actor);
-            if (a == null)
-                continue;
-            var sp = a.sprites.Find(i => i.id == x.sprite);
-            if (sp != null)
-                Picture(g, sp.image, new Rectangle(x.pos == "Слева" ? 0 : x.pos == "Справа" ? w / 2 : w / 4, h / 10, w / 2, h * 9 / 10));
-        }
-
+        DrawStage(g,scene,backdrop,cast.Values,line,w,h,null,0);
         using (var shade = new SolidBrush(Color.FromArgb(225, 20, 17, 37)))
         using (var f = new Font("Segoe UI", Math.Max(11, h / 25), GraphicsUnit.Pixel))
         {

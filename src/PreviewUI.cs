@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
@@ -33,6 +33,10 @@ public partial class Studio
         readonly FlowLayoutPanel replies = Bar();
         readonly Label position = Lab("", true), audio = Lab("");
         readonly Timer pause = new Timer();
+        readonly Timer motion=new Timer{Interval=50};
+        readonly System.Collections.Generic.Dictionary<Ev,DateTime> times=new System.Collections.Generic.Dictionary<Ev,DateTime>();
+        DateTime entered=DateTime.UtcNow;
+        Scene activeScene;
         readonly Player[] tracks = new Player[3];
         readonly Ev[] cues = new Ev[3];
         readonly Button back, next, volume;
@@ -45,18 +49,23 @@ public partial class Studio
         public Reader(Studio owner, Scene first, Ev from, bool mutedAudio = false)
         {
             host = owner;
+            motion.Tick+=delegate{
+                stage.Invalidate();
+                if(activeScene==null||activeScene.weather=="Нет"&&(DateTime.UtcNow-entered).TotalMilliseconds>Math.Max(350,activeScene.panMs)&&times.All(pair=>(DateTime.UtcNow-pair.Value).TotalMilliseconds>pair.Key.moveMs))motion.Stop();
+            };
             book = owner.p;
             initial = first;
             startEvent = from;
             silent = mutedAudio;
             run = new PreviewRun(book);
             Text = "Предпросмотр   /   " + book.name;
-            Font = new Font("Segoe UI", 10);
+            Font = owner.Font;
             StartPosition = FormStartPosition.CenterParent;
             BackColor = bg;
             MinimumSize = new Size(760, 520);
             var area = Screen.FromControl(owner).WorkingArea;
             ClientSize = new Size(Math.Min(1160, area.Width-40), Math.Min(760, area.Height-62));
+            OpenWindowed(owner);
             var head = Bar();
             head.Controls.Add(Lab("▶   ПРЕДПРОСМОТР", true));
             head.Controls.Add(position);
@@ -168,6 +177,10 @@ public partial class Studio
                 pause.Start();
             }
             PlayFrame();
+            if(activeScene!=f.scene){activeScene=f.scene;entered=DateTime.UtcNow;times.Clear();}
+            foreach(var old in times.Keys.Except(f.cast).ToList())times.Remove(old);
+            foreach(var x in f.cast)if(!times.ContainsKey(x))times[x]=DateTime.UtcNow;
+            if(activeScene!=null&&(activeScene.weather!="Нет"||activeScene.shake||activeScene.panMs>0||f.cast.Any(x=>x.moveMs>0)))motion.Start();
             stage.Invalidate();
         }
 
@@ -215,7 +228,7 @@ public partial class Studio
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { pause.Dispose(); StopAudio(); }
+            if (disposing) { motion.Dispose();pause.Dispose(); StopAudio(); }
             base.Dispose(disposing);
         }
 
@@ -231,14 +244,7 @@ public partial class Studio
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             var f = run.frame;
-            host.Picture(g, f.background, new Rectangle(0,0,w,h), true);
-            foreach (var show in f.cast)
-            {
-                var actor = book.actors.Find(a => a.id == show.actor);
-                var sprite = actor == null ? null : actor.sprites.Find(t => t.id == show.sprite);
-                if (sprite != null)
-                    host.Picture(g, sprite.image, new Rectangle(show.pos=="Слева"?0:show.pos=="Справа"?w/2:w/4,h/10,w/2,h*9/10));
-            }
+            host.DrawStage(g,f.scene,f.background,f.cast,f.current,w,h,times,(DateTime.UtcNow-entered).TotalMilliseconds);
             var e = f.current;
             if (f.Finished || f.options.Count > 0)
             {

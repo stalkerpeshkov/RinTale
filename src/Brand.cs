@@ -17,11 +17,33 @@ public class RinWindow : Form
 
     protected void OpenWindowed(Form parent)
     {
+        var editor=(parent??this) as Studio;
+        string file=editor==null?null:editor.prefs+"."+GetType().Name;
+        FormClosed+=delegate {
+            if(file==null)return;
+            var r=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
+            try { Directory.CreateDirectory(Path.GetDirectoryName(file));Store.Atomic(file,string.Join(",",r.X,r.Y,r.Width,r.Height),null); }
+            catch(IOException){} catch(UnauthorizedAccessException){}
+        };
         StartPosition=FormStartPosition.Manual;
         WindowState=FormWindowState.Normal;
         Load+=delegate {
             var area=(parent==null?Screen.FromPoint(System.Windows.Forms.Cursor.Position):Screen.FromControl(parent)).WorkingArea;
             Bounds=InitialBounds(area,Size,MinimumSize);
+            if(!File.Exists(file))return;
+            try {
+                var a=File.ReadAllText(file).Split(',');
+                int x,y,w,h;
+                if(a.Length!=4||!int.TryParse(a[0],out x)||!int.TryParse(a[1],out y)||!int.TryParse(a[2],out w)||!int.TryParse(a[3],out h))return;
+                foreach(var screen in Screen.AllScreens) {
+                    var b=screen.WorkingArea;
+                    if(!b.Contains(x,y))continue;
+                    w=Math.Min(b.Width,Math.Max(MinimumSize.Width,w)); h=Math.Min(b.Height,Math.Max(MinimumSize.Height,h));
+                    if(w==b.Width&&h==b.Height)return;
+                    Bounds=new Rectangle(Math.Min(x,b.Right-w),Math.Min(y,b.Bottom-h),w,h);
+                    break;
+                }
+            } catch(IOException){} catch(UnauthorizedAccessException){}
         };
     }
 

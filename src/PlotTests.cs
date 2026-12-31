@@ -14,7 +14,7 @@ public static class PlotTests
     {
         var file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src", "legacy030.vnproj");
         var p = Store.Parse(File.ReadAllText(file));
-        Expect(p.schema == 5 && p.variables.Count == 3 && p.screens.Count == 15 && p.Scenes().Count() == 8, "legacy 030");
+        Expect(p.schema == 7 && p.variables.Count == 3 && p.screens.Count == 15 && p.Scenes().Count() == 8, "legacy 030");
         var graph = new Plot(p);
         Check.Run(p, root, graph);
         var first = graph.index[p.start];

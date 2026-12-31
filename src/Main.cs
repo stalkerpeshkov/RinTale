@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.1")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0")]
 [assembly: System.Reflection.AssemblyProduct("RinTale")]
 [assembly: System.Reflection.AssemblyTitle("RinTale")]
 [assembly: System.Reflection.AssemblyCompany("Peshik")]
@@ -25,6 +25,16 @@ class Program
         {
             if (args.Length == 3 && args[0] == "--preflight")
                 return Preflight.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
+            if(args.Length==2 && args[0]=="--stage-test"){
+                string path=Path.GetFullPath(args[1]);
+                using(var app=new Studio(Path.Combine(path,"prefs.txt"))){
+                    app.Show();
+                    app.Begin(Store.Parse(File.ReadAllText(Path.Combine(path,"stage.vnproj"))),path);
+                    app.CheckStage(path);
+                    app.Close();
+                }
+                return 0;
+            }
             if (args.Length == 2 && args[0] == "--test")
             {
                 Test(Path.GetFullPath(args[1]));
@@ -57,6 +67,19 @@ class Program
             throw new Exception("Use an empty path");
         var p = Demo.Make(root);
         var data = Store.Pack(p);
+        var draft = Store.Parse(data);
+        draft.Scenes().First().note="Правка";
+        draft.Scenes().First().favorite=true;
+        draft.Events().First().bookmarked=true;
+        draft=Store.Parse(Store.Pack(draft));
+        Assert(draft.Scenes().First().favorite && draft.Scenes().First().note=="Правка" && draft.Events().First().bookmarked,"notes and bookmarks");
+        Preflight.StageDemo(draft);
+        draft=Store.Parse(Store.Pack(draft));
+        var staged=Export.Script(draft);
+        Assert(staged.Contains("linear 0.95 xpos 0.31") && staged.Contains("xzoom -1.0") && staged.Contains("camera:") && staged.Contains("rt_drop(") && staged.Contains("TintMatrix") && !staged.Contains("Камера и погода."),"staging export");
+        Assert(staged.Split('\n').All(line=>(line.Length-line.TrimStart(' ').Length)%4==0),"staging indentation");
+        File.WriteAllText(Path.Combine(root,"stage.vnproj"),Store.Pack(draft));
+        Export.Write(draft,root,Path.Combine(root,"stage-export"));
         ManuscriptChecks.Run(p,root);
         ReleaseTests.Run(p,root);
         LayoutTests.Run(p);
@@ -67,7 +90,7 @@ class Program
         AnchorTests.Run(p, root);
         string legacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src", "legacy.vnproj");
         var old = Store.Parse(File.ReadAllText(legacy));
-        Assert(old.schema == 5 && old.screens.Count == 15 && old.Scenes().Count() == 8 && old.Events().Count(t => t.kind == "Реплика") == 37 && old.name == "Частота тишины", "migration from preview");
+        Assert(old.schema == 7 && old.screens.Count == 15 && old.Scenes().Count() == 8 && old.Events().Count(t => t.kind == "Реплика") == 37 && old.name == "Частота тишины", "migration from preview");
         Assert(old.screens.Find(x => x.key == "awards").layers.Count(x => x.type == "Награда") == 3, "awards");
         var custom = new LayoutScreen
         {
@@ -94,8 +117,8 @@ class Program
         p.schema = 0;
         p.start = "";
         p = Store.Parse(Store.Pack(p));
-        Assert(p.schema == 5 && p.start != "", "migration");
-        p.schema = 6;
+        Assert(p.schema == 7 && p.start != "", "migration");
+        p.schema = 8;
         bool rejected = false;
         try
         {

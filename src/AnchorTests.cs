@@ -15,7 +15,7 @@ public static class AnchorTests
     {
         var file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src", "legacy040.vnproj");
         var p = Store.Parse(File.ReadAllText(file));
-        Expect(p.schema == 5 && !p.Scenes().Any(Anchors.Has), "migration");
+        Expect(p.schema == 7 && !p.Scenes().Any(Anchors.Has), "migration");
         var old = Export.Script(p);
         var graph = new Plot(p);
         graph.Analyze(true);
