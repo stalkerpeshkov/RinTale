@@ -30,7 +30,7 @@ public partial class Studio : RinWindow
         return ColorTranslator.FromHtml("#" + x);
     }
 
-    static Color bg = C("14151D"), surface = C("20212D"), field = C("2C2D3C"), accent = C("7450D8"), ink = C("EEEEF6"), muted = C("B4B2C9");
+    static Color bg = C("10121A"), surface = C("181B26"), field = C("242837"), accent = C("714BDA"), ink = C("EFF0FB"), muted = C("ACB4CE");
     Project p;
     string root, saved = "", sdk = @"C:\renpy-8.6.2-sdk", lastExport = "";
     internal string prefs;
@@ -100,7 +100,7 @@ public partial class Studio : RinWindow
 
     static Button Btn(string text, Action click, bool primary = false)
     {
-        var b = new Button
+        var b = new StudioButton
         {
             Text = text,
             FlatStyle = FlatStyle.Flat,
@@ -145,7 +145,7 @@ public partial class Studio : RinWindow
 
     static ListBox Box()
     {
-        return new ListBox
+        var box=new ListBox
         {
             Dock = DockStyle.Fill,
             BackColor = surface,
@@ -156,6 +156,8 @@ public partial class Studio : RinWindow
             DrawMode = DrawMode.OwnerDrawFixed,
             ItemHeight = 35
         };
+        DarkScroll(box);
+        return box;
     }
 
     static void PaintList(ListBox box)
@@ -165,7 +167,7 @@ public partial class Studio : RinWindow
             if (e.Index < 0 || e.Index >= box.Items.Count)
                 return;
             bool sel = (e.State & DrawItemState.Selected) != 0;
-            using (var br = new SolidBrush(sel ? C("493879") : e.Index % 2 == 0 ? surface : C("242532")))
+            using (var br = new SolidBrush(sel ? selectedRow : e.Index % 2 == 0 ? surface : C("1B1E2A")))
                 e.Graphics.FillRectangle(br, e.Bounds);
             TextRenderer.DrawText(e.Graphics, box.Items[e.Index].ToString(), box.Font, new Point(e.Bounds.X + 9, e.Bounds.Y + 7), sel ? Color.White : ink, TextFormatFlags.NoPrefix);
         };
@@ -184,7 +186,7 @@ public partial class Studio : RinWindow
             recent = lines.Skip(1).Where(Directory.Exists).ToList();
         }
 
-        Text = "RinTale   /   1.2.0";
+        Text = "RinTale   /   1.3.0";
         BackColor = bg;
         ForeColor = ink;
         Font = new Font("Segoe UI", 10*scale);
@@ -221,47 +223,8 @@ public partial class Studio : RinWindow
     {
         p = null;
         Clear(body);
-        var f = new FlowLayoutPanel
-        {
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            AutoScroll = true,
-            Width = 650,
-            Height = 620,
-            Padding = new Padding(36),
-            BackColor = surface
-        };
-        body.Controls.Add(f);
-        body.Layout += (s, e) =>
-        {
-            if (!f.IsDisposed)
-                f.Location = new Point(Math.Max(0, (body.Width - f.Width) / 2), Math.Max(0, (body.Height - f.Height) / 2));
-        };
-        body.PerformLayout();
-        Text = Brand.Title;
-        f.Controls.Add(Brand.Logo(355,90));
-        f.Controls.Add(Lab("Визуальный конструктор новелл    /    " + Brand.Version));
-        var row = Bar();
-        row.Dock = DockStyle.None;
-        row.Controls.Add(Btn("＋  Новый проект", New, true));
-        row.Controls.Add(Btn("Открыть…", Open));
-        row.Controls.Add(Btn("Настройки", Settings));
-        row.Controls.Add(Btn("О программе", About));
-        f.Controls.Add(row);
-        f.Controls.Add(Lab("ДЕМОНСТРАЦИОННАЯ НОВЕЛЛА", true));
-        f.Controls.Add(Btn("▶   Частота тишины     ·     Открыть новую копию", DemoOpen));
-        f.Controls.Add(Lab("НЕДАВНИЕ ПРОЕКТЫ", true));
-        foreach (var r in recent.Take(5))
-        {
-            var pathLabel = r.Length <= 48 ? r : "…" + r.Substring(r.Length - 47);
-            var b = Btn(Path.GetFileName(r) + "    /    " + pathLabel, () => LoadRoot(r));
-            b.AutoEllipsis = true;
-            b.AccessibleDescription = r;
-            b.MaximumSize = new Size(555, 48);
-            f.Controls.Add(b);
-        }
-
-        f.Controls.Add(Lab(SDK.Version(sdk) + "     ·     " + sdk));
+        Text=Brand.Title;
+        Welcome();
     }
 
     static string Folder(string prompt)
@@ -364,7 +327,7 @@ public partial class Studio : RinWindow
             var author = input("Автор", n.author);
             var ver = input("Версия", n.version);
             f.Controls.Add(Lab("Разрешение  ·  можно ввести своё"));
-            var res = new ComboBox
+            var res = new StudioPicker
             {
                 Width = 400,
                 Text = n.width + "x" + n.height
@@ -479,6 +442,7 @@ public partial class Studio : RinWindow
         Text = "RinTale    /    " + p.name;
         int words = p.Events().Where(x => x.kind == "Реплика" || x.kind == "Автор").Sum(x => x.name.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length);
         editingSnapshot=typing?null:(snapshot??Store.Pack(p));
+        status.ForeColor=editingSnapshot==saved?mint:C("F1BE73");
         status.Text = (editingSnapshot == saved ? "✓  Сохранено" : "●  Изменено") + "      /      " + words + " слов      /      " + (scene == null ? 0 : scene.events.Count(x => x.kind == "Реплика")) + " реплик в сцене      /      " + SDK.Version(sdk);
         canvas.Invalidate();
     }
@@ -509,11 +473,11 @@ public partial class Studio : RinWindow
             BackColor = field,
             ForeColor = ink,
             Font = Font,
-            RenderMode = ToolStripRenderMode.System
+            Renderer = new DarkMenu()
         };
         Func<string, ToolStripMenuItem> group = t =>
         {
-            var m = new ToolStripMenuItem(t);
+            var m = new ToolStripMenuItem(t){ForeColor=ink};
             menu.Items.Add(m);
             return m;
         };
@@ -578,7 +542,9 @@ public partial class Studio : RinWindow
         add(help, "Горячие клавиши", () => MessageBox.Show("Ctrl+S — сохранить   •   Ctrl+F — поиск\nCtrl+H — замена   •   Ctrl+I — импорт\nCtrl+D — копия   •   " + KeyName(bindings[0]) + " — запустить\n" + KeyName(bindings[1]) + " — читать с начала   •   " + KeyName(bindings[2]) + " — с события\n" + KeyName(bindings[3]) + " — проверка и сборка",Brand.Title));
         add(help, "О программе", About);
         var tabs = Bar();
-        tabs.Controls.Add(Brand.Logo(112,29));
+        var logo=Brand.Logo(113,30);
+        logo.Margin=new Padding(10,6,20,4);
+        tabs.Controls.Add(logo);
         foreach (string t in new[]
         {
             "Сцены",
@@ -598,6 +564,7 @@ public partial class Studio : RinWindow
                 else if (t == "Сборка игры") BuildCenter();
                 else Page(t);
             }, page == t);
+            StyleTabs(b,page==t,t);
             tabs.Controls.Add(b);
         }
 
@@ -615,7 +582,18 @@ public partial class Studio : RinWindow
         actions.Controls.Add(Btn("Экспорт в Ren’Py", () => Run(0)));
         actions.Controls.Add(Btn("Ren’Py   " + KeyName(bindings[0]) + "", () => Run(2), true));
         status = Lab("");
-        actions.Controls.Add(status);
+        actions.BackColor=bg;
+        foreach(StudioButton command in actions.Controls){
+            command.Quiet=command.BackColor!=accent;
+            command.Padding=new Padding(5,3,5,3);
+            command.Margin=new Padding(2);
+        }
+        ((StudioButton)actions.Controls[0]).Symbol="\uE74E";
+        ((StudioButton)actions.Controls[4]).Symbol="\uE721";
+        status.Dock=DockStyle.Bottom;status.AutoSize=false;
+        status.BackColor=bg;status.Height=30;status.Padding=new Padding(14,0,0,0);
+        status.TextAlign=ContentAlignment.MiddleLeft;status.AutoEllipsis=true;
+        body.Controls.Add(status);
         var right = Split(false, body.Width - 320, 510, 275);
         var left = Split(false, 275, 220, 320);
         right.FixedPanel = FixedPanel.Panel2;
@@ -634,6 +612,7 @@ public partial class Studio : RinWindow
             ItemHeight = (int)(32 * scale),
             ShowRootLines = false
         };
+        StyleTree();
         tree.AfterSelect += (s, e) =>
         {
             if (busy)
@@ -646,13 +625,17 @@ public partial class Studio : RinWindow
         };
         left.Panel1.Controls.Add(tree);
         var top = Bar();
-        top.Controls.Add(Lab("СТРУКТУРА ПРОЕКТА", true));
+        top.Controls.Add(Lab("Структура проекта", true));
+        var marks=Btn("★",NavigateNotes);
+        marks.AccessibleName="Сцены и закладки";marks.ForeColor=C("F1BE73");
+        top.Controls.Add(marks);
         left.Panel1.Controls.Add(top);
         var bottom = Bar();
         bottom.Dock = DockStyle.Bottom;
         bottom.AutoSize = false;
-        bottom.Height = (int)(184 * scale);
+        bottom.Height = (int)(158 * scale);
         bottom.AutoScroll = true;
+        DarkScroll(bottom);
         bottom.Controls.Add(Btn("+ Глава", () => AddGroup(false)));
         bottom.Controls.Add(Btn("+ Сцена", AddScene, true));
         bottom.Controls.Add(Btn("+ Финалы", () => AddGroup(true)));
@@ -671,15 +654,15 @@ public partial class Studio : RinWindow
         mid.Panel1.Controls.Add(canvas);
         title = Lab("", true);
         title.AutoSize = false;
-        title.Height = 31;
+        Section(title);
         title.Dock = DockStyle.Top;
         mid.Panel1.Controls.Add(title);
         list = Box();
-        list.ItemHeight = (int)((page == "Ресурсы" ? 52 : 35) * scale);
+        list.ItemHeight = Math.Max(Font.Height+12,(int)((page == "Ресурсы" ? 52 : 38) * scale));
         if (page == "Ресурсы")
             list.DrawItem += Thumb;
-        else
-            PaintList(list);
+        else if(page=="Сцены")list.DrawItem+=DrawEvent;
+        else PaintList(list);
         list.SelectedIndexChanged += (s, e) =>
         {
             if (!busy)
@@ -698,23 +681,31 @@ public partial class Studio : RinWindow
             Padding = new Padding(9)
         };
         right.Panel2.Controls.Add(inspect);
+        inspect.Paint+=PaintInputs;
+        inspect.Scroll+=delegate{inspect.Invalidate();};
         heading = Lab("", true);
         heading.AutoSize = false;
-        heading.Height = 38;
+        Section(heading);
         heading.Dock = DockStyle.Top;
         right.Panel2.Controls.Add(heading);
         inspect.SizeChanged += (s, e) =>
         {
             foreach (Control ctrl in inspect.Controls)
-                if (ctrl is TextBox || ctrl is ComboBox)
-                    ctrl.Width = Math.Max(190, inspect.ClientSize.Width - 40);
+                if(ctrl is StudioButton)ctrl.Width=Math.Max(190,inspect.ClientSize.Width-35);
+                else if (ctrl is TextBox || ctrl is ComboBox)
+                    ctrl.Width = Math.Max(190, inspect.ClientSize.Width - (ctrl is TextBox?50:40));
         };
         body.Controls.Add(right);
+        right.BringToFront();
+        AdaptTabs(tabs);
+        FitCommands(actions);
+        DarkScroll(tree);DarkScroll(inspect);
         body.Controls.Add(actions);
         body.Controls.Add(tabs);
         body.Controls.Add(menu);
         MainMenuStrip = menu;
         body.ResumeLayout(true);
+        if(page=="Сцены"){list.SizeChanged+=AdaptList;AdaptList(list,EventArgs.Empty);}
         Configure();
         RefreshAll();
         if (mid.Height > 355)
@@ -763,7 +754,8 @@ public partial class Studio : RinWindow
                 tree.SelectedNode = node;
             foreach (var sc in c.scenes)
             {
-                var n = node.Nodes.Add(SceneCaption(sc));
+                var n = node.Nodes.Add(sc.name);
+                n.ToolTipText=SceneCaption(sc);
                 n.Tag = sc;
                 if(tags.ContainsKey(sc.mark??""))n.ForeColor=tags[sc.mark];
                 if (sc == scene)
@@ -796,6 +788,7 @@ public partial class Studio : RinWindow
             list.Items.Add(Row(x));
         list.SelectedIndex = rows.IndexOf(page == "Сцены" ? (Item)ev : page == "Персонажи" ? (Item)actor : asset);
         list.EndUpdate();
+        if(page=="Сцены")AdaptList(list,EventArgs.Empty);
         busy = false;
         Properties();
         UpdateStatus();
@@ -835,11 +828,12 @@ public partial class Studio : RinWindow
     {
         if (page == "Сцены")
         {
-            var cb = new ComboBox
+            var cb = new StudioPicker
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Width = 135
+                Width = 123
             };
+            StylePicker(cb);
             cb.Items.AddRange(Ev.Types);
             cb.SelectedIndex = 0;
             tools.Controls.Add(cb);
@@ -891,11 +885,12 @@ public partial class Studio : RinWindow
             }, true));
         else
         {
-            var cb = new ComboBox
+            var cb = new StudioPicker
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Width = 126
             };
+            StylePicker(cb);
             cb.Items.Add("Все");
             cb.Items.AddRange(Store.Cats);
             cb.SelectedItem = category;
@@ -908,7 +903,7 @@ public partial class Studio : RinWindow
             tools.Controls.Add(Lab("Поиск"));
             var find = new TextBox
             {
-                Text = filter,
+                Text = filter,BackColor=field,ForeColor=ink,BorderStyle=BorderStyle.FixedSingle,Margin=new Padding(5,8,5,4),
                 Width = 122
             };
             find.TextChanged += (s, e) =>
@@ -950,6 +945,18 @@ public partial class Studio : RinWindow
         if (page != "Ресурсы")
             tools.Controls.Add(Btn("Копия", Duplicate));
         tools.Controls.Add(Btn("Удалить", Delete));
+        if(page=="Сцены"){
+            FitCommands(tools);
+            var tips=new ToolTip{InitialDelay=650,AutoPopDelay=10000};
+            var target=list;
+            target.Disposed+=delegate{tips.Dispose();};
+            int index=-1;
+            target.MouseMove+=(s,e)=>{
+                int i=target.IndexFromPoint(e.Location);
+                if(i==index)return;
+                index=i;tips.SetToolTip(target,i>=0&&i<target.Items.Count?target.Items[i].ToString():"");
+            };
+        }
     }
 
     void Import(string[] paths)
@@ -1414,6 +1421,10 @@ public partial class Studio : RinWindow
 
     void Put(Control c)
     {
+        if(c is StudioButton){
+            c.Width=Math.Max(190,inspect.ClientSize.Width-35);
+            c.AutoSize=false;c.Height=Math.Max(34,c.Font.Height+14);
+        }
         inspect.Controls.Add(c);
     }
 
@@ -1425,7 +1436,7 @@ public partial class Studio : RinWindow
             BackColor = field,
             ForeColor = ink,
             BorderStyle = BorderStyle.FixedSingle,
-            Width = Math.Max(190, inspect.ClientSize.Width - 40),
+            Width = Math.Max(190, inspect.ClientSize.Width - 50),
             Text = value,
             Multiline = multi,
             Height = multi ? 112 : 26,
@@ -1433,7 +1444,11 @@ public partial class Studio : RinWindow
             AcceptsReturn = multi
         };
         var key = Guid.NewGuid().ToString();
-        t.Leave += (s, e) => editKey = "";
+        t.BorderStyle=BorderStyle.None;
+        t.Margin=new Padding(9,7,6,8);
+        if(multi)DarkScroll(t);
+        t.GotFocus+=delegate{inspect.Invalidate();};
+        t.Leave += (s, e) => {editKey = "";inspect.Invalidate();};
         t.TextChanged += (s, e) =>
         {
             if (busy || t.IsDisposed)
@@ -1451,8 +1466,9 @@ public partial class Studio : RinWindow
                 list.Items[i] = Row(rows[i]);
             if (tree.SelectedNode != null && (label == "Сцена" || label == "Раздел"))
             {
-                tree.SelectedNode.Text = label=="Сцена"?SceneCaption(scene):t.Text;
-                title.Text = "   " + page + "   /   " + t.Text;
+                tree.SelectedNode.Text=t.Text;
+                if(label=="Сцена")tree.SelectedNode.ToolTipText=SceneCaption(scene);
+                title.Text = "   " + page + "   /   " + t.Text+(label=="Сцена"?"     ·     "+scene.progress:"");
             }
 
             busy = false;
@@ -1464,7 +1480,7 @@ public partial class Studio : RinWindow
     void Pick(string label, IEnumerable<Item> values, string value, Action<string> set)
     {
         Put(Lab(label));
-        var cb = new ComboBox
+        var cb = new StudioPicker
         {
             Width = Math.Max(190, inspect.ClientSize.Width - 40),
             DropDownStyle = ComboBoxStyle.DropDownList,
@@ -1514,7 +1530,8 @@ public partial class Studio : RinWindow
         Clear(inspect);
         inspect.AutoScrollPosition = Point.Empty;
         title.Text = "   " + page + "   /   " + (page == "Сцены" ? (scene == null ? "Выберите сцену" : scene.name) : page == "Персонажи" ? (actor == null ? "Добавьте персонажа" : actor.name) : (asset == null ? "Перетащите файлы сюда" : asset.name));
-        heading.Text = "    ИНСПЕКТОР    /    " + (page == "Сцены" && ev != null ? ev.kind : page);
+        if(page=="Сцены"&&scene!=null)title.Text+="     ·     "+scene.progress;
+        heading.Text = "    Инспектор    /    " + (page == "Сцены" && ev != null ? ev.kind : page);
         if (page == "Сцены")
         {
             if (scene != null)
@@ -1739,7 +1756,7 @@ public partial class Studio : RinWindow
         if (e.Index < 0 || e.Index >= rows.Count)
             return;
         var a = (Asset)rows[e.Index];
-        using (var b = new SolidBrush((e.State & DrawItemState.Selected) != 0 ? accent : surface))
+        using (var b = new SolidBrush((e.State & DrawItemState.Selected) != 0 ? selectedRow : surface))
             e.Graphics.FillRectangle(b, e.Bounds);
         Picture(e.Graphics, a.id, new Rectangle(e.Bounds.X + 4, e.Bounds.Y + 2, 54, e.Bounds.Height - 4));
         TextRenderer.DrawText(e.Graphics, Row(a), list.Font, new Point(e.Bounds.X + 66, e.Bounds.Y + 12), ink, TextFormatFlags.NoPrefix);

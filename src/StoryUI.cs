@@ -24,7 +24,7 @@ public partial class Studio
 
     ComboBox StoryBox(IEnumerable<string> labels, int width)
     {
-        var cb = new ComboBox
+        var cb = new StudioPicker
         {
             Width = width,
             DropDownStyle = ComboBoxStyle.DropDownList,
@@ -33,6 +33,7 @@ public partial class Studio
             ForeColor = ink,
             Margin = new Padding(6, 8, 6, 5)
         };
+        StylePicker(cb);
         cb.Items.AddRange(labels.Cast<object>().ToArray());
         if (cb.Items.Count > 0)
             cb.SelectedIndex = 0;

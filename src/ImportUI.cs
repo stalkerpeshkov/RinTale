@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
@@ -48,6 +48,7 @@ public partial class Studio
         public ImportForm(Project current)
         {
             project=current;
+            DarkScroll(source);
             Text="RinTale   /   Импорт сценария";
             StartPosition=FormStartPosition.CenterParent;
             MinimumSize=new Size(810,550);

@@ -47,6 +47,14 @@ public class RinWindow : Form
         };
     }
 
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr handle,int attribute,ref int value,int size);
+    protected override void OnHandleCreated(EventArgs e){
+        base.OnHandleCreated(e);
+        int dark=1;
+        if(DwmSetWindowAttribute(Handle,20,ref dark,4)!=0)DwmSetWindowAttribute(Handle,19,ref dark,4);
+    }
+
     public RinWindow()
     {
         Icon = Brand.AppIcon;

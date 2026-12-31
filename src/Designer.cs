@@ -74,7 +74,7 @@ public partial class Studio
         Layer over;
         static ComboBox SelectBox(IEnumerable<string> list, int width)
         {
-            var c = new ComboBox
+            var c = new StudioPicker
             {
                 Width = width,
                 DropDownStyle = ComboBoxStyle.DropDownList,
@@ -83,6 +83,7 @@ public partial class Studio
                 ForeColor = ink,
                 Margin = new Padding(4, 8, 4, 4)
             };
+            StylePicker(c);
             c.Items.AddRange(list.Cast<object>().ToArray());
             if (c.Items.Count > 0)
                 c.SelectedIndex = 0;
@@ -113,8 +114,9 @@ public partial class Studio
             MinimumSize = new Size(1100, 690);
             Size = new Size(1530, 910);
             OpenWindowed(host);
+            DarkScroll(props);
             var top = Bar();
-            top.Controls.Add(Lab("◈   ИНТЕРФЕЙС   /   1.2.0", true));
+            top.Controls.Add(Lab("◈   ИНТЕРФЕЙС   /   1.3.0", true));
             top.Controls.Add(Btn("Сохранить", Commit, true));
             top.Controls.Add(Btn("↶", () => Undo(true)));
             top.Controls.Add(Btn("↷", () => Undo(false)));

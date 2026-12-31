@@ -77,7 +77,7 @@ public partial class Studio
             BackColor = surface
         };
         Label count = Lab(""), percent = Lab(""), status = Lab("");
-        TabControl tabs = new TabControl
+        TabControl tabs = new StudioTabs
         {
             Dock = DockStyle.Right,
             Width = 354,
@@ -177,6 +177,8 @@ public partial class Studio
             tabs.TabPages[0].Controls.Add(side);
             tabs.TabPages[1].Controls.Add(reports);
             SetupAnchors();
+            DarkScroll(side);DarkScroll(reports);DarkScroll(catalog);
+            foreach(TabPage tab in tabs.TabPages)tab.BackColor=surface;
             Controls.Add(board);
             Controls.Add(anchorBar);
             Controls.Add(tabs);

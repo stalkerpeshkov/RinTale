@@ -25,6 +25,8 @@ public partial class Studio
         Store.Atomic(prefs+".ui",Math.Round(scale*100)+","+string.Join(",",bindings.Select(k=>(int)k)),null);
     }
     static void StylePicker(ComboBox box){
+        box.BackColor=field;box.ForeColor=ink;box.FlatStyle=FlatStyle.Flat;
+        box.Margin=new Padding(4,6,5,4);
         box.DrawMode=DrawMode.OwnerDrawFixed;
         box.ItemHeight=box.Font.Height+5;
         box.DrawItem+=(s,e)=>{
@@ -50,7 +52,7 @@ public partial class Studio
             return Field(caption,new NumericUpDown{Maximum=max,Minimum=min,Value=value,Increment=max>500?100:1});
         }
         public ComboBox SelectValue(string text,string[] values,string current){
-            var c=Field(text,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList});
+            var c=Field(text,new StudioPicker{DropDownStyle=ComboBoxStyle.DropDownList});
             StylePicker(c);c.Items.AddRange(values);c.SelectedIndex=Math.Max(0,Array.IndexOf(values,current));return c;
         }
     }

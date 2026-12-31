@@ -105,8 +105,9 @@ public partial class Studio
             };
             var input=Bar();var filters=Bar();var buttons=Bar();buttons.Dock=DockStyle.Bottom;
             var query=ReportText(280);var replacement=ReportText(280);
-            var chapters=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=235,DropDownWidth=360};
-            var people=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=190,DropDownWidth=320};
+            var chapters=new StudioPicker{DropDownStyle=ComboBoxStyle.DropDownList,Width=235,DropDownWidth=360};
+            var people=new StudioPicker{DropDownStyle=ComboBoxStyle.DropDownList,Width=190,DropDownWidth=320};
+            StylePicker(chapters);StylePicker(people);
             chapters.Items.Add("Все главы");chapters.Items.AddRange(p.chapters.Cast<object>().ToArray());chapters.SelectedIndex=0;
             people.Items.AddRange(new object[]{"Все персонажи и автор","Автор","Без персонажа"});people.Items.AddRange(p.actors.Cast<object>().ToArray());people.SelectedIndex=0;
             var exact=new CheckBox{Text="Учесть регистр",AutoSize=true};

@@ -38,7 +38,8 @@ public partial class Studio
             hint.Location=new Point(18,207);hint.AutoSize=false;hint.Size=new Size(top.Width-30,24);hint.AutoEllipsis=true;top.Controls.Add(hint);
             var actions=Bar();actions.Dock=DockStyle.Bottom;top.Controls.Add(actions);
             Release result=null;
-            var issues=new ComboBox{BackColor=field,ForeColor=ink,Width=148,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(6,9,3,3)};
+            var issues=new StudioPicker{BackColor=field,ForeColor=ink,Width=148,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(6,9,3,3)};
+            StylePicker(issues);
             var go=Btn("К событию",()=>{
                 var id=result.map[result.errors[issues.SelectedIndex]];
                 scene=p.Scenes().First(s=>s.events.Any(e=>e.id==id));ev=scene.events.First(e=>e.id==id);

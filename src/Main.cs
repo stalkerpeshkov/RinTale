@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 
-[assembly: System.Reflection.AssemblyVersion("1.2.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.0")]
 [assembly: System.Reflection.AssemblyProduct("RinTale")]
 [assembly: System.Reflection.AssemblyTitle("RinTale")]
 [assembly: System.Reflection.AssemblyCompany("Peshik")]
@@ -25,6 +25,12 @@ class Program
         {
             if (args.Length == 3 && args[0] == "--preflight")
                 return Preflight.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
+            if(args.Length==2 && args[0]=="--visual-test"){
+                using(var app=new Studio(Path.Combine(args[1],"prefs.txt"))){
+                    app.Show();app.CheckVisual(args[1]);app.Close();
+                }
+                return 0;
+            }
             if(args.Length==2 && args[0]=="--stage-test"){
                 string path=Path.GetFullPath(args[1]);
                 using(var app=new Studio(Path.Combine(path,"prefs.txt"))){
