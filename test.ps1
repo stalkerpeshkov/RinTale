@@ -12,6 +12,7 @@ Invoke-TestProgram '.\bin\RinTale-Setup.exe' ('/verify-update "'+$Target+'-insta
 Write-Output 'Update and rollback checks passed.'
 Invoke-TestProgram '.\bin\RinTale.exe' ('--test "'+$Target+'"')
 Invoke-TestProgram '.\bin\RinTale.exe' ('--stage-test "'+$Target+'"')
+Invoke-TestProgram '.\bin\RinTale.exe' ('--visual-test "'+$Target+'"')
 $game=Get-Content -Encoding utf8 -LiteralPath "$Target\PASS.txt"
 Write-Output "Editor checks passed. $game"
 if($Sdk){

@@ -1,7 +1,7 @@
 <p align="center"><img src="RinTale-Icon.png" width="96" alt="Значок RinTale"></p>
 <h1 align="center">RinTale</h1>
-<p align="center"><strong>Визуальный редактор новелл для Ren’Py</strong><br>Windows 10 и 11 x64 · Русский интерфейс · Версия 1.2.0</p>
-<p align="center"><a href="https://github.com/stalkerpeshkov/RinTale/releases/latest"><strong>Скачать для Windows</strong></a>　·　<a href="START.md">Первая сцена</a>　·　<a href="USER_GUIDE.md">Руководство</a>　·　<a href="src/">Исходный код</a></p>
+<p align="center"><strong>Визуальный редактор новелл для Ren’Py</strong><br>Windows 10 и 11 x64 · Русский интерфейс · Версия 1.3.0 · Предварительная сборка</p>
+<p align="center"><a href="https://github.com/stalkerpeshkov/RinTale/releases/tag/v1.3.0-preview"><strong>Скачать 1.3.0 Preview</strong></a>　·　<a href="https://github.com/stalkerpeshkov/RinTale/releases/latest"><strong>Стабильные выпуски</strong></a>　·　<a href="START.md">Первая сцена</a>　·　<a href="USER_GUIDE.md">Руководство</a>　·　<a href="src/">Исходный код</a></p>
 
 Напишите диалог, расставьте персонажей и решите, куда приведёт каждый ответ игрока. В RinTale можно пройти развилку, вернуться к выбору и сразу исправить реплику. Для этого не нужно писать код или устанавливать движок.
 
@@ -9,11 +9,14 @@
 
 ## Первый запуск
 
-1. Скачайте **RinTale-1.2.0-Windows.zip** из [Releases](https://github.com/stalkerpeshkov/RinTale/releases/latest) и распакуйте архив целиком.
+![Стартовый экран RinTale](welcome.png)
+
+
+1. Распакуйте архив **RinTale-1.3.0-Preview-Windows.zip** целиком.
 2. Откройте **RinTale.exe** для работы без установки. Для установки с ярлыком в меню «Пуск» запустите **RinTale-Setup.exe**.
 3. Нажмите **Ctrl+O**, выберите `Stage/project.vnproj` и нажмите **F6**. В первой сцене Ася входит в кадр под дождём. Во время разговора собеседник уходит в тень.
 
-Требуется .NET Framework 4.8. Файлы без цифровой подписи. Перед сохранением старого проекта скопируйте всю папку вместе с `assets`. RinTale 1.2.0 сохраняет проекты в формате версии 7.
+Требуется .NET Framework 4.8. Файлы без цифровой подписи. Перед сохранением старого проекта скопируйте всю папку вместе с `assets`. RinTale 1.3.0 сохраняет проекты в формате версии 7.
 
 ### Поставьте первую сцену
 
