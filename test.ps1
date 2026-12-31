@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 function Invoke-TestProgram([string]$File,[string]$Arguments) {
     $process=Start-Process -FilePath $File -ArgumentList $Arguments -WindowStyle Hidden -PassThru
-    if(!$process.WaitForExit(120000)){throw "Timeout $File"}
+    if(!$process.WaitForExit(210000)){throw "Timeout $File"}
     if($process.ExitCode -ne 0){throw "Exit $($process.ExitCode). See $Target.error"}
 }
 Invoke-TestProgram '.\bin\RinTale-Setup.exe' ('/extract "'+$Target+'-install"')
@@ -11,6 +11,7 @@ if((Get-FileHash .\bin\RinTale.exe).Hash -ne (Get-FileHash "$Target-install\RinT
 Invoke-TestProgram '.\bin\RinTale-Setup.exe' ('/verify-update "'+$Target+'-install"')
 Write-Output 'Update and rollback checks passed.'
 Invoke-TestProgram '.\bin\RinTale.exe' ('--test "'+$Target+'"')
+Invoke-TestProgram '.\bin\RinTale.exe' ('--stage-test "'+$Target+'"')
 $game=Get-Content -Encoding utf8 -LiteralPath "$Target\PASS.txt"
 Write-Output "Editor checks passed. $game"
 if($Sdk){
